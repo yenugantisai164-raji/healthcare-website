@@ -1,12 +1,6 @@
 
 import mongoose from "mongoose";
 
-const MONGODB_URI: string = process.env.MONGODB_URI || "";
-
-if (!MONGODB_URI) {
-    throw new Error("Please add MONGODB_URI to environment variables");
-}
-
 const cached = globalThis as typeof globalThis & {
     mongoose?: {
         conn: typeof mongoose | null;
@@ -22,6 +16,12 @@ if (!cached.mongoose) {
 }
 
 async function connectDB() {
+    const MONGODB_URI = process.env.MONGODB_URI;
+
+    if (!MONGODB_URI) {
+        throw new Error("Please add MONGODB_URI to environment variables");
+    }
+
     if (cached.mongoose!.conn) {
         return cached.mongoose!.conn;
     }
@@ -31,6 +31,7 @@ async function connectDB() {
     }
 
     cached.mongoose!.conn = await cached.mongoose!.promise;
+
     return cached.mongoose!.conn;
 }
 
