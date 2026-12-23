@@ -41,6 +41,7 @@ export default function Home() {
 
       if (result.success) {
         setMessage("Appointment booked successfully!");
+
         setFormData({
           name: "",
           email: "",
@@ -51,7 +52,8 @@ export default function Home() {
       } else {
         setMessage(result.message || "Booking failed. Please try again.");
       }
-    } catch {
+    } catch (error) {
+      console.error("Appointment Error:", error);
       setMessage("Something went wrong. Please try again.");
     }
   }
@@ -75,9 +77,7 @@ export default function Home() {
 
       <section id="home" className="home">
         <h2>Welcome to Health Care Center</h2>
-        <p>
-          Quality healthcare services for you and your family.
-        </p>
+        <p>Quality healthcare services for you and your family.</p>
         <a href="#appointment" className="btn">
           Book Appointment
         </a>
@@ -177,7 +177,6 @@ export default function Home() {
             name="date"
             value={formData.date}
             onChange={handleChange}
-            min={new Date().toISOString().split("T")[0]}
             required
           />
 
@@ -207,10 +206,9 @@ export default function Home() {
       </section>
 
       <footer>
-        <p>
-          © 2026 Health Care Center. All Rights Reserved.
-        </p>
+        <p>© 2026 Health Care Center. All Rights Reserved.</p>
       </footer>
     </>
   );
 }
+
