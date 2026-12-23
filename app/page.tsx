@@ -5,25 +5,28 @@ import { useState } from "react";
 import "./page.css";
 
 export default function Home() {
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    date: "",
+    service: "General Checkup",
+  });
+
   const [message, setMessage] = useState("");
-  const [loading, setLoading] = useState(false);
+
+  function handleChange(
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-
-    const form = e.currentTarget;
-    const formData = new FormData(form);
-
-    const appointment = {
-      name: formData.get("name"),
-      email: formData.get("email"),
-      phone: formData.get("phone"),
-      date: formData.get("date"),
-      service: formData.get("service"),
-    };
-
-    setLoading(true);
-    setMessage("");
+    setMessage("Please wait...");
 
     try {
       const response = await fetch("/api/appointments", {
@@ -31,27 +34,34 @@ export default function Home() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(appointment),
+        body: JSON.stringify(formData),
       });
 
       const result = await response.json();
 
-      setMessage(result.message);
-
-      if (response.ok) {
-        form.reset();
+      if (result.success) {
+        setMessage("Appointment booked successfully!");
+        setFormData({
+          name: "",
+          email: "",
+          phone: "",
+          date: "",
+          service: "General Checkup",
+        });
+      } else {
+        setMessage(result.message || "Booking failed. Please try again.");
       }
     } catch {
-      setMessage("Unable to submit appointment. Please try again.");
-    } finally {
-      setLoading(false);
+      setMessage("Something went wrong. Please try again.");
     }
   }
 
   return (
-    <main>
+    <>
       <header>
         <h1>Health Care Center</h1>
+        <p>Your Health, Our Priority</p>
+
         <nav>
           <a href="#home">Home</a>
           <a href="#about">About</a>
@@ -59,13 +69,16 @@ export default function Home() {
           <a href="#doctors">Doctors</a>
           <a href="#appointment">Appointment</a>
           <a href="#contact">Contact</a>
+          <a href="/admin">Admin</a>
         </nav>
       </header>
 
-      <section id="home" className="hero">
-        <h2>Your Health, Our Priority</h2>
-        <p>We provide quality healthcare services for everyone.</p>
-        <a className="btn" href="#appointment">
+      <section id="home" className="home">
+        <h2>Welcome to Health Care Center</h2>
+        <p>
+          Quality healthcare services for you and your family.
+        </p>
+        <a href="#appointment" className="btn">
           Book Appointment
         </a>
       </section>
@@ -73,48 +86,56 @@ export default function Home() {
       <section id="about">
         <h2>About Us</h2>
         <p>
-          Health Care Center provides trusted medical care
-          with experienced doctors and modern facilities.
+          Health Care Center provides quality medical services with
+          experienced doctors, modern facilities, and patient-friendly care.
+          Our goal is to keep every patient healthy and happy.
         </p>
       </section>
 
       <section id="services">
         <h2>Our Services</h2>
+
         <div className="cards">
-          <article>
+          <div className="card">
             <h3>General Checkup</h3>
-            <p>Regular health checkups.</p>
-          </article>
-          <article>
+            <p>Regular health checkups and medical consultation.</p>
+          </div>
+
+          <div className="card">
             <h3>Emergency Care</h3>
-            <p>Quick medical assistance.</p>
-          </article>
-          <article>
-            <h3>Dental Care</h3>
-            <p>Complete dental services.</p>
-          </article>
-          <article>
-            <h3>Heart Care</h3>
-            <p>Heart health consultation.</p>
-          </article>
+            <p>Immediate medical support for urgent health needs.</p>
+          </div>
+
+          <div className="card">
+            <h3>Laboratory</h3>
+            <p>Basic diagnostic and laboratory services.</p>
+          </div>
+
+          <div className="card">
+            <h3>Pharmacy</h3>
+            <p>Medicines and healthcare guidance.</p>
+          </div>
         </div>
       </section>
 
       <section id="doctors">
         <h2>Our Doctors</h2>
+
         <div className="cards">
-          <article>
+          <div className="card">
             <h3>Dr. Ravi</h3>
             <p>General Physician</p>
-          </article>
-          <article>
+          </div>
+
+          <div className="card">
             <h3>Dr. Priya</h3>
             <p>Cardiologist</p>
-          </article>
-          <article>
+          </div>
+
+          <div className="card">
             <h3>Dr. Kumar</h3>
-            <p>Dentist</p>
-          </article>
+            <p>Child Specialist</p>
+          </div>
         </div>
       </section>
 
@@ -123,63 +144,73 @@ export default function Home() {
 
         <form onSubmit={handleSubmit}>
           <input
-            name="name"
             type="text"
-            placeholder="Your Name"
+            name="name"
+            placeholder="Enter Your Name"
+            value={formData.name}
+            onChange={handleChange}
             required
           />
 
           <input
-            name="email"
             type="email"
-            placeholder="Your Email"
+            name="email"
+            placeholder="Enter Your Email"
+            value={formData.email}
+            onChange={handleChange}
             required
           />
 
           <input
-            name="phone"
             type="tel"
-            placeholder="Phone Number"
+            name="phone"
+            placeholder="Enter Your Phone Number"
+            value={formData.phone}
+            onChange={handleChange}
             pattern="[0-9]{10}"
+            title="Enter a 10-digit phone number"
             required
           />
 
           <input
-            name="date"
             type="date"
+            name="date"
+            value={formData.date}
+            onChange={handleChange}
+            min={new Date().toISOString().split("T")[0]}
             required
           />
 
-          <select name="service" required defaultValue="">
-            <option value="" disabled>
-              Select Service
-            </option>
+          <select
+            name="service"
+            value={formData.service}
+            onChange={handleChange}
+            required
+          >
             <option>General Checkup</option>
-            <option>Dental Care</option>
-            <option>Heart Care</option>
+            <option>Emergency Care</option>
+            <option>Laboratory</option>
+            <option>Pharmacy</option>
           </select>
 
-          <button type="submit" disabled={loading}>
-            {loading ? "Submitting..." : "Submit Appointment"}
-          </button>
-        </form>
+          <button type="submit">Book Appointment</button>
 
-        {message && <p className="success">{message}</p>}
+          {message && <p>{message}</p>}
+        </form>
       </section>
 
       <section id="contact">
         <h2>Contact Us</h2>
-        <p>Email: healthcare@gmail.com</p>
-        <p>Phone: 9876543210</p>
-        <p>Address: Kakinada, Andhra Pradesh</p>
+        <p>Email: healthcare@example.com</p>
+        <p>Phone: +91 9876543210</p>
+        <p>Address: Kakinada, Andhra Pradesh, India</p>
       </section>
 
       <footer>
         <p>
-          © {new Date().getFullYear()} Health Care Center.
-          All Rights Reserved.
+          © 2026 Health Care Center. All Rights Reserved.
         </p>
       </footer>
-    </main>
+    </>
   );
 }
