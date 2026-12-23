@@ -1,9 +1,10 @@
+
 import mongoose from "mongoose";
 
-const MONGODB_URI = process.env.MONGODB_URI;
+const MONGODB_URI: string = process.env.MONGODB_URI || "";
 
 if (!MONGODB_URI) {
-    throw new Error("Please add MONGODB_URI to .env.local");
+    throw new Error("Please add MONGODB_URI to environment variables");
 }
 
 const cached = globalThis as typeof globalThis & {
