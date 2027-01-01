@@ -12,6 +12,16 @@ interface Appointment {
     service: string;
 }
 
+const healthcareServices = [
+    "General Medicine",
+    "Cardiology",
+    "Dental Care",
+    "Dermatology",
+    "Pediatrics",
+    "Gynecology",
+    "Emergency Care",
+];
+
 export default function AdminDashboard() {
     const [appointments, setAppointments] = useState<Appointment[]>([]);
     const [search, setSearch] = useState("");
@@ -100,8 +110,6 @@ export default function AdminDashboard() {
             service: editing.service,
         };
 
-        console.log("Sending update data:", updatedData);
-
         if (
             !updatedData.id ||
             !updatedData.name ||
@@ -127,8 +135,6 @@ export default function AdminDashboard() {
             });
 
             const data = await response.json();
-
-            console.log("Update API response:", data);
 
             if (response.ok && data.success) {
                 setAppointments((prev) =>
@@ -281,10 +287,14 @@ export default function AdminDashboard() {
                                         borderRadius: "5px",
                                     }}
                                 >
-                                    <option>General Checkup</option>
-                                    <option>Emergency Care</option>
-                                    <option>Laboratory</option>
-                                    <option>Pharmacy</option>
+                                    {healthcareServices.map((service) => (
+                                        <option
+                                            key={service}
+                                            value={service}
+                                        >
+                                            {service}
+                                        </option>
+                                    ))}
                                 </select>
                             ) : (
                                 <input

@@ -1,3 +1,20 @@
+/* =====================================
+   PROFESSIONAL HEALTHCARE WEBSITE
+===================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --primary: #087f8c;
+    --primary-dark: #075c68;
+    --navy: #102d45;
+    --text: #425466;
+    --muted: #718096;
+    --light: #f1f8fa;
+    --white: #ffffff;
+    --shadow: 0 12px 35px rgba(16, 45, 69, 0.09);
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -6,140 +23,449 @@
 }
 
 body {
-    font-family: Arial, sans-serif;
-    background: #f4f9fb;
-    color: #333;
+    font-family: 'DM Sans', sans-serif;
+    background: #f7fafc;
+    color: var(--text);
+    line-height: 1.7;
 }
+
+.home {
+    width: 100%;
+    overflow: hidden;
+}
+
+h1,
+h2,
+h3 {
+    font-family: 'Manrope', sans-serif;
+    color: var(--navy);
+    line-height: 1.25;
+}
+
+h2 {
+    font-size: clamp(28px, 3vw, 38px);
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+p {
+    color: var(--muted);
+}
+
+/* HEADER */
 
 header {
-    background: #087f8c;
-    color: white;
-    padding: 22px 5%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 15px;
-}
-
-header h1 {
-    font-size: 27px;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(15px);
+    box-shadow: 0 3px 20px rgba(0, 0, 0, 0.05);
 }
 
 nav {
+    min-height: 78px;
+    padding: 12px 6%;
     display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 18px;
     flex-wrap: wrap;
 }
 
 nav a {
-    color: white;
+    color: var(--navy);
     text-decoration: none;
-    font-weight: bold;
+    font-weight: 700;
+    font-size: 15px;
+    transition: 0.3s;
 }
 
 nav a:hover {
-    color: #ffdf80;
+    color: var(--primary);
 }
 
-section {
-    padding: 55px 8%;
-    text-align: center;
+/* HERO SECTION */
+
+.hero-content {
+    min-height: 680px;
+    padding: 75px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 45px;
+    background:
+        radial-gradient(circle at 90% 15%, #d9f4f1 0, transparent 35%),
+        linear-gradient(120deg, #f3faff, #ffffff);
 }
 
-section h2 {
-    color: #087f8c;
-    margin-bottom: 20px;
-    font-size: 30px;
+.hero-content>div {
+    flex: 1;
+    min-width: 280px;
 }
 
-.hero {
-    background: linear-gradient(120deg, #087f8c, #55c6c0);
-    color: white;
-    padding: 100px 20px;
-}
-
-.hero h2 {
-    color: white;
-    font-size: 42px;
-}
-
-.hero p {
-    margin: 20px 0;
-    font-size: 18px;
-}
-
-.btn,
-button {
+.hero-tag {
     display: inline-block;
-    background: #ffb703;
-    color: #222;
-    padding: 13px 25px;
-    border: none;
-    border-radius: 6px;
+    background: #d9f5f0;
+    color: var(--primary-dark);
+    padding: 9px 19px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 25px;
+}
+
+.hero-content h1 {
+    font-size: clamp(36px, 4.5vw, 58px);
+    font-weight: 800;
+    margin-bottom: 22px;
+    letter-spacing: -1.5px;
+}
+
+.hero-content p {
+    font-size: 17px;
+    max-width: 570px;
+    margin-bottom: 28px;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    display: inline-block;
+    padding: 14px 27px;
+    border-radius: 9px;
+    background: var(--primary);
+    color: white;
     text-decoration: none;
-    font-weight: bold;
+    font-weight: 700;
+    border: 2px solid var(--primary);
+    transition: 0.3s;
     cursor: pointer;
 }
 
-.cards {
+.btn:hover {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(8, 127, 140, 0.2);
+}
+
+.explore-btn {
+    background: white;
+    color: var(--primary);
+}
+
+.explore-btn:hover {
+    background: #e8f7f7;
+    color: var(--primary-dark);
+}
+
+.hero-highlights {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 25px;
+    margin-top: 28px;
+    color: var(--primary-dark);
+    font-weight: 700;
+}
+
+/* BIG HERO IMAGE */
+
+.hero-image-container {
+    flex: 1.2;
+    min-width: 350px;
     display: flex;
     justify-content: center;
-    flex-wrap: wrap;
-    gap: 20px;
+    align-items: center;
 }
 
-article {
+.hero-image {
+    display: block;
+    width: 100%;
+    max-width: 700px;
+    height: 550px;
+    object-fit: cover;
+    border-radius: 28px;
+    border: 8px solid white;
+    box-shadow: 0 25px 60px rgba(16, 45, 69, 0.18);
+}
+
+/* ALL SECTIONS */
+
+section {
+    padding: 85px 7%;
+}
+
+section>p {
+    text-align: center;
+    max-width: 750px;
+    margin: 0 auto 25px;
+}
+
+/* ABOUT */
+
+#about {
     background: white;
-    padding: 25px;
-    border-radius: 10px;
-    width: 220px;
-    box-shadow: 0 3px 12px #00000015;
-}
-
-article h3 {
-    color: #087f8c;
-    margin-bottom: 12px;
-}
-
-form {
-    max-width: 450px;
-    margin: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-}
-
-input,
-select {
-    padding: 14px;
-    border: 1px solid #bbb;
-    border-radius: 6px;
-    font-size: 15px;
-}
-
-.success {
-    color: green;
-    margin-top: 15px;
-}
-
-footer {
-    background: #075b65;
-    color: white;
-    padding: 20px;
     text-align: center;
 }
 
-@media (max-width: 700px) {
-    header {
-        flex-direction: column;
+.about-highlights {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+    margin-top: 40px;
+}
+
+.about-highlights>div {
+    background: #f4fafb;
+    padding: 32px 24px;
+    border-radius: 16px;
+    border: 1px solid #e6f0f2;
+    transition: 0.3s;
+}
+
+.about-highlights>div:hover {
+    transform: translateY(-7px);
+    box-shadow: var(--shadow);
+}
+
+.about-highlights h3 {
+    color: var(--primary);
+    margin-bottom: 12px;
+}
+
+/* SERVICES */
+
+#services {
+    background: #f2f8fb;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+    margin-top: 40px;
+}
+
+.card {
+    background: white;
+    padding: 32px 25px;
+    border-radius: 17px;
+    border: 1px solid #e6eef2;
+    box-shadow: 0 5px 20px rgba(16, 45, 69, 0.04);
+    text-align: center;
+    transition: 0.35s ease;
+}
+
+.card:hover {
+    transform: translateY(-9px);
+    box-shadow: var(--shadow);
+    border-color: #a7dfe0;
+}
+
+.card h3 {
+    color: var(--primary);
+    font-size: 19px;
+    margin-bottom: 12px;
+}
+
+.card p {
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.card .btn {
+    padding: 10px 18px;
+    font-size: 13px;
+}
+
+/* EMERGENCY */
+
+.emergency-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+}
+
+.ambulance-btn,
+.emergency-btn {
+    display: inline-block;
+    padding: 11px 15px;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: 0.3s;
+}
+
+.ambulance-btn {
+    background: #dc3545;
+}
+
+.emergency-btn {
+    background: #263746;
+}
+
+.ambulance-btn:hover,
+.emergency-btn:hover {
+    transform: translateY(-3px);
+    filter: brightness(0.9);
+}
+
+/* DOCTORS */
+
+#doctors {
+    background: white;
+}
+
+#doctors .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.doctor-card,
+#doctors .card {
+    background: #f6fafc;
+    padding: 32px 22px;
+    text-align: center;
+    border-radius: 17px;
+    box-shadow: 0 6px 22px rgba(16, 45, 69, 0.06);
+    transition: 0.3s;
+}
+
+.doctor-card:hover,
+#doctors .card:hover {
+    transform: translateY(-7px);
+    background: white;
+    box-shadow: var(--shadow);
+}
+
+/* APPOINTMENT */
+
+#appointment {
+    background: linear-gradient(135deg, #e8f6f7, #f3f8fc);
+}
+
+#appointment form {
+    max-width: 680px;
+    margin: 35px auto 0;
+    padding: 40px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 15px 45px rgba(16, 45, 69, 0.09);
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 15px 16px;
+    margin: 9px 0;
+    border: 1px solid #dce7ed;
+    border-radius: 9px;
+    background: #fbfdff;
+    color: var(--navy);
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+    transition: 0.3s;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(8, 127, 140, 0.1);
+    background: white;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+/* CONTACT */
+
+#contact {
+    background: white;
+    text-align: center;
+}
+
+/* FOOTER */
+
+footer {
+    background: #102d45;
+    color: white;
+    padding: 40px 7%;
+    text-align: center;
+}
+
+footer p {
+    color: #d4e2eb;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 900px) {
+    .hero-content {
+        gap: 30px;
+        min-height: auto;
     }
 
+    .hero-image {
+        height: 420px;
+    }
+
+    .cards,
+    #doctors .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
     nav {
         justify-content: center;
     }
 
-    .hero h2 {
-        font-size: 30px;
+    .hero-content {
+        flex-direction: column;
+        text-align: center;
+        padding: 55px 5%;
+    }
+
+    .hero-buttons,
+    .hero-highlights {
+        justify-content: center;
+    }
+
+    .hero-image-container {
+        width: 100%;
+        min-width: 100%;
+    }
+
+    .hero-image {
+        width: 100%;
+        height: 350px;
+    }
+
+    .about-highlights,
+    .cards,
+    #doctors .cards {
+        grid-template-columns: 1fr;
+    }
+
+    section {
+        padding: 55px 5%;
+    }
+
+    #appointment form {
+        padding: 23px;
     }
 }
