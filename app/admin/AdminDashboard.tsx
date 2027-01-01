@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -9,6 +10,15 @@ interface Appointment {
     phone: string;
     date: string;
     service: string;
+}
+
+interface PatientFeedback {
+    id: string;
+    name: string;
+    email: string;
+    rating: number;
+    message: string;
+    created_at: string;
 }
 
 const healthcareServices = [
@@ -29,9 +39,14 @@ export default function AdminDashboard() {
     const [message, setMessage] = useState("");
     const [updating, setUpdating] = useState(false);
 
-    // GET - Load appointments
+    const [feedback, setFeedback] = useState<PatientFeedback[]>([]);
+    const [feedbackLoading, setFeedbackLoading] = useState(true);
+    const [feedbackMessage, setFeedbackMessage] = useState("");
+
+    // GET appointments
     async function getAppointments() {
         setLoading(true);
+        setMessage("");
 
         try {
             const response = await fetch("/api/appointments", {
@@ -41,34 +56,60 @@ export default function AdminDashboard() {
             const data = await response.json();
 
             if (response.ok && data.success) {
-                setAppointments(data.appointments);
+                setAppointments(data.appointments || []);
             } else {
-                setMessage(data.message || "Unable to load appointments");
+                setMessage(data.message || "Unable to load appointments.");
             }
         } catch (error) {
-            console.error("GET Error:", error);
-            setMessage("Unable to load appointments");
+            console.error("Appointments error:", error);
+            setMessage("Database connection failed.");
         } finally {
             setLoading(false);
         }
     }
 
+    // GET patient feedback
+    async function getFeedback() {
+        setFeedbackLoading(true);
+        setFeedbackMessage("");
+
+        try {
+            const response = await fetch("/api/admin/feedback", {
+                cache: "no-store",
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.success) {
+                setFeedback(data.feedback || []);
+            } else {
+                setFeedbackMessage(
+                    data.message || "Unable to load patient feedback."
+                );
+            }
+        } catch (error) {
+            console.error("Feedback error:", error);
+            setFeedbackMessage("Unable to load patient feedback.");
+        } finally {
+            setFeedbackLoading(false);
+        }
+    }
+
     useEffect(() => {
         getAppointments();
+        getFeedback();
     }, []);
 
-    // DELETE - Delete appointment
+    // DELETE appointment
     async function deleteAppointment(id: string) {
-        if (!window.confirm("Are you sure you want to delete?")) {
+        if (!window.confirm("Are you sure you want to delete this appointment?")) {
             return;
         }
 
         try {
             const response = await fetch(
                 `/api/appointments?id=${encodeURIComponent(id)}`,
-                {
-                    method: "DELETE",
-                }
+                { method: "DELETE" }
             );
 
             const data = await response.json();
@@ -84,15 +125,15 @@ export default function AdminDashboard() {
 
                 setMessage("Appointment deleted successfully!");
             } else {
-                setMessage(data.message || "Delete failed");
+                setMessage(data.message || "Delete failed.");
             }
         } catch (error) {
-            console.error("DELETE Error:", error);
-            setMessage("Delete failed");
+            console.error("Delete error:", error);
+            setMessage("Unable to delete appointment.");
         }
     }
 
-    // PUT - Update appointment
+    // UPDATE appointment
     async function updateAppointment(
         e: React.FormEvent<HTMLFormElement>
     ) {
@@ -122,7 +163,7 @@ export default function AdminDashboard() {
         }
 
         setUpdating(true);
-        setMessage("Updating appointment...");
+        setMessage("");
 
         try {
             const response = await fetch("/api/appointments", {
@@ -136,32 +177,21 @@ export default function AdminDashboard() {
             const data = await response.json();
 
             if (response.ok && data.success) {
-                setAppointments((prev) =>
-                    prev.map((item) =>
-                        item._id === editing._id
-                            ? data.appointment
-                            : item
-                    )
-                );
-
                 setEditing(null);
                 setMessage("Appointment updated successfully!");
-
                 await getAppointments();
             } else {
-                setMessage(
-                    data.message || data.error || "Update failed"
-                );
+                setMessage(data.message || data.error || "Update failed.");
             }
         } catch (error) {
-            console.error("PUT Error:", error);
-            setMessage("Unable to update appointment");
+            console.error("Update error:", error);
+            setMessage("Unable to update appointment.");
         } finally {
             setUpdating(false);
         }
     }
 
-    // Search
+    // Search appointments
     const filteredAppointments = appointments.filter((item) =>
         item.name.toLowerCase().includes(search.toLowerCase()) ||
         item.email.toLowerCase().includes(search.toLowerCase()) ||
@@ -181,9 +211,9 @@ export default function AdminDashboard() {
                 Healthcare Admin Dashboard
             </h1>
 
+            {/* APPOINTMENT MANAGEMENT */}
             <h2>Appointment Management</h2>
 
-            {/* Search and Refresh */}
             <div
                 style={{
                     background: "white",
@@ -224,7 +254,6 @@ export default function AdminDashboard() {
                 </button>
             </div>
 
-            {/* Status Message */}
             {message && (
                 <p
                     style={{
@@ -237,7 +266,7 @@ export default function AdminDashboard() {
                 </p>
             )}
 
-            {/* Edit Appointment Form */}
+            {/* EDIT APPOINTMENT */}
             {editing && (
                 <form
                     onSubmit={updateAppointment}
@@ -282,15 +311,10 @@ export default function AdminDashboard() {
                                     style={{
                                         padding: "10px",
                                         width: "min(100%, 350px)",
-                                        border: "1px solid #ccc",
-                                        borderRadius: "5px",
                                     }}
                                 >
                                     {healthcareServices.map((service) => (
-                                        <option
-                                            key={service}
-                                            value={service}
-                                        >
+                                        <option key={service} value={service}>
                                             {service}
                                         </option>
                                     ))}
@@ -315,8 +339,6 @@ export default function AdminDashboard() {
                                     style={{
                                         padding: "10px",
                                         width: "min(100%, 350px)",
-                                        border: "1px solid #ccc",
-                                        borderRadius: "5px",
                                     }}
                                 />
                             )}
@@ -332,9 +354,7 @@ export default function AdminDashboard() {
                             color: "white",
                             border: "none",
                             borderRadius: "5px",
-                            cursor: "pointer",
                             marginRight: "10px",
-                            opacity: updating ? 0.6 : 1,
                         }}
                     >
                         {updating ? "Updating..." : "Update Appointment"}
@@ -350,7 +370,6 @@ export default function AdminDashboard() {
                             color: "white",
                             border: "none",
                             borderRadius: "5px",
-                            cursor: "pointer",
                         }}
                     >
                         Cancel
@@ -358,7 +377,7 @@ export default function AdminDashboard() {
                 </form>
             )}
 
-            {/* Appointment Table */}
+            {/* APPOINTMENT TABLE */}
             {loading ? (
                 <p>Loading appointments...</p>
             ) : filteredAppointments.length === 0 ? (
@@ -373,12 +392,7 @@ export default function AdminDashboard() {
                         }}
                     >
                         <thead>
-                            <tr
-                                style={{
-                                    background: "#087e8b",
-                                    color: "white",
-                                }}
-                            >
+                            <tr style={{ background: "#087e8b", color: "white" }}>
                                 <th style={{ padding: "12px" }}>Name</th>
                                 <th style={{ padding: "12px" }}>Email</th>
                                 <th style={{ padding: "12px" }}>Phone</th>
@@ -394,30 +408,19 @@ export default function AdminDashboard() {
                                     <td style={{ padding: "12px", borderBottom: "1px solid #ddd" }}>
                                         {item.name}
                                     </td>
-
                                     <td style={{ padding: "12px", borderBottom: "1px solid #ddd" }}>
                                         {item.email}
                                     </td>
-
                                     <td style={{ padding: "12px", borderBottom: "1px solid #ddd" }}>
                                         {item.phone}
                                     </td>
-
                                     <td style={{ padding: "12px", borderBottom: "1px solid #ddd" }}>
                                         {item.date}
                                     </td>
-
                                     <td style={{ padding: "12px", borderBottom: "1px solid #ddd" }}>
                                         {item.service}
                                     </td>
-
-                                    <td
-                                        style={{
-                                            padding: "12px",
-                                            borderBottom: "1px solid #ddd",
-                                            whiteSpace: "nowrap",
-                                        }}
-                                    >
+                                    <td style={{ padding: "12px", whiteSpace: "nowrap" }}>
                                         <button
                                             type="button"
                                             onClick={() => {
@@ -430,7 +433,6 @@ export default function AdminDashboard() {
                                                 border: "none",
                                                 padding: "9px 12px",
                                                 borderRadius: "5px",
-                                                cursor: "pointer",
                                                 marginRight: "6px",
                                             }}
                                         >
@@ -446,7 +448,6 @@ export default function AdminDashboard() {
                                                 border: "none",
                                                 padding: "9px 12px",
                                                 borderRadius: "5px",
-                                                cursor: "pointer",
                                             }}
                                         >
                                             Delete
@@ -458,6 +459,131 @@ export default function AdminDashboard() {
                     </table>
                 </div>
             )}
+
+            {/* PATIENT FEEDBACK MANAGEMENT */}
+            <section
+                style={{
+                    marginTop: "40px",
+                    background: "white",
+                    padding: "25px",
+                    borderRadius: "10px",
+                    boxShadow: "0 2px 10px rgba(0,0,0,0.05)",
+                }}
+            >
+                <h2 style={{ color: "#087e8b" }}>
+                    Patient Feedback Management
+                </h2>
+
+                <div
+                    style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        flexWrap: "wrap",
+                        gap: "12px",
+                        marginBottom: "20px",
+                    }}
+                >
+                    <h3>Total Feedback: {feedback.length}</h3>
+
+                    <button
+                        type="button"
+                        onClick={getFeedback}
+                        disabled={feedbackLoading}
+                        style={{
+                            padding: "11px 20px",
+                            background: "#087e8b",
+                            color: "white",
+                            border: "none",
+                            borderRadius: "6px",
+                            cursor: "pointer",
+                        }}
+                    >
+                        {feedbackLoading ? "Loading..." : "Refresh Feedback"}
+                    </button>
+                </div>
+
+                {feedbackMessage && (
+                    <p style={{ color: "#dc3545" }}>
+                        {feedbackMessage}
+                    </p>
+                )}
+
+                {feedbackLoading ? (
+                    <p>Loading patient feedback...</p>
+                ) : feedback.length === 0 ? (
+                    <p>No patient feedback available yet.</p>
+                ) : (
+                    <div style={{ overflowX: "auto" }}>
+                        <table
+                            style={{
+                                width: "100%",
+                                borderCollapse: "collapse",
+                                minWidth: "650px",
+                            }}
+                        >
+                            <thead>
+                                <tr style={{ background: "#087e8b", color: "white" }}>
+                                    <th style={{ padding: "12px" }}>Patient Name</th>
+                                    <th style={{ padding: "12px" }}>Email</th>
+                                    <th style={{ padding: "12px" }}>Rating</th>
+                                    <th style={{ padding: "12px" }}>Feedback</th>
+                                    <th style={{ padding: "12px" }}>Date</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {feedback.map((item) => (
+                                    <tr key={item.id}>
+                                        <td style={{ padding: "12px", borderBottom: "1px solid #ddd" }}>
+                                            {item.name}
+                                        </td>
+
+                                        <td style={{ padding: "12px", borderBottom: "1px solid #ddd" }}>
+                                            {item.email}
+                                        </td>
+
+                                        <td
+                                            style={{
+                                                padding: "12px",
+                                                borderBottom: "1px solid #ddd",
+                                                color: "#e6a700",
+                                                whiteSpace: "nowrap",
+                                            }}
+                                        >
+                                            {"★".repeat(Math.max(0, Math.min(5, item.rating || 0)))}
+                                            {"☆".repeat(5 - Math.max(0, Math.min(5, item.rating || 0)))}
+                                        </td>
+
+                                        <td
+                                            style={{
+                                                padding: "12px",
+                                                borderBottom: "1px solid #ddd",
+                                                maxWidth: "300px",
+                                                overflowWrap: "anywhere",
+                                            }}
+                                        >
+                                            {item.message}
+                                        </td>
+
+                                        <td
+                                            style={{
+                                                padding: "12px",
+                                                borderBottom: "1px solid #ddd",
+                                                whiteSpace: "nowrap",
+                                            }}
+                                        >
+                                            {item.created_at
+                                                ? new Date(item.created_at).toLocaleDateString()
+                                                : "N/A"}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+            </section>
         </main>
     );
 }

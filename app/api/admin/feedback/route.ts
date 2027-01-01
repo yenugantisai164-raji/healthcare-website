@@ -5,10 +5,10 @@ import { createClient } from "@supabase/supabase-js";
 import { verifyAdminSession } from "@/lib/admin-auth";
 
 export async function GET() {
-    try {
-        // Wait until an actual request comes in
-        await connection();
+    // Wait for an actual request before accessing cookies
+    await connection();
 
+    try {
         // Verify admin login
         const cookieStore = await cookies();
         const session = cookieStore.get("admin_session")?.value;
@@ -20,6 +20,7 @@ export async function GET() {
             );
         }
 
+        // Get Supabase environment variables
         const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
         const supabaseSecret = process.env.SUPABASE_SECRET_KEY;
 
@@ -30,8 +31,10 @@ export async function GET() {
             );
         }
 
+        // Connect to Supabase
         const supabase = createClient(supabaseUrl, supabaseSecret);
 
+        // Fetch patient feedback
         const { data, error } = await supabase
             .from("patient_feedback")
             .select("*")
